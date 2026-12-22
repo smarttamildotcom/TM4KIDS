@@ -1,5 +1,7 @@
 "use client";
 
+import { ReadToMeButton } from "@/components/audio/ReadToMeButton";
+import { stopAllNarration } from "@/lib/narration";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Lightbulb } from "lucide-react";
@@ -27,6 +29,7 @@ export function StoryPlayer({
   const isLast = index === scenes.length - 1;
 
   function go(step: number) {
+    stopAllNarration();
     setDirection(step);
     setIndex((current) => Math.min(Math.max(current + step, 0), scenes.length - 1));
   }
@@ -40,6 +43,7 @@ export function StoryPlayer({
             <button
               type="button"
               onClick={() => {
+                stopAllNarration();
                 setDirection(itemIndex > index ? 1 : -1);
                 setIndex(itemIndex);
               }}
@@ -86,6 +90,7 @@ export function StoryPlayer({
                 {scene.title}
               </h3>
 
+              <ReadToMeButton className="mt-4" paragraphs={[scene.title, scene.paragraphs[0], ...(scene.highlight ? [scene.highlight.text] : []), ...scene.paragraphs.slice(1), ...(scene.note ? [scene.note] : [])].filter(Boolean)} />
               <p className="mt-4 text-lg leading-relaxed text-detective-blue-700/90">
                 {scene.paragraphs[0]}
               </p>
@@ -159,6 +164,7 @@ export function StoryPlayer({
         {isLast ? (
           <a
             href={finalCtaHref}
+            onClick={stopAllNarration}
             className="inline-flex items-center gap-2 rounded-full bg-detective-orange-500 px-5 py-3 font-display font-semibold text-white shadow-lg transition-colors hover:bg-detective-orange-600"
           >
             {finalCtaLabel}
