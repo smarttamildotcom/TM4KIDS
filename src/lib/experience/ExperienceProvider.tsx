@@ -1,9 +1,10 @@
 "use client";
 
+import { MotionConfig } from "framer-motion";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type Locale = "en" | "ta" | "hi" | "ms";
-type Settings = { locale: Locale; setLocale: (value: Locale) => void; motionEnabled: boolean; setMotionEnabled: (value: boolean) => void };
+type Settings = { locale: Locale; setLocale: (value: Locale) => void; motionEnabled: boolean; motionPreference: boolean; systemReduced: boolean; setMotionEnabled: (value: boolean) => void };
 const Context = createContext<Settings | null>(null);
 const valid: Locale[] = ["en", "ta", "hi", "ms"];
 
@@ -16,17 +17,28 @@ export const copy = {
 
 export function ExperienceProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
-  const motionEnabled = false;
+  const [motionPreference, setMotionPreference] = useState(true);
+  const [systemReduced, setSystemReduced] = useState(false);
+  const motionEnabled = motionPreference && !systemReduced;
   useEffect(() => {
     try {
       const saved = localStorage.getItem("ip2kids-locale");
       if (valid.includes(saved as Locale)) setLocaleState(saved as Locale);
+      setMotionPreference(localStorage.getItem("ip2kids-motion") !== "off");
     } catch { /* Storage may be disabled. */ }
   }, []);
   const setLocale = (value: Locale) => { setLocaleState(value); try { localStorage.setItem("ip2kids-locale", value); } catch {} };
-  const setMotionEnabled = (_value: boolean) => {};
+  const setMotionEnabled = (value: boolean) => { setMotionPreference(value); try { localStorage.setItem("ip2kids-motion", value ? "on" : "off"); } catch {} };
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setSystemReduced(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  useEffect(() => { document.documentElement.dataset.motion = motionEnabled ? "on" : "off"; }, [motionEnabled]);
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
-  return <Context.Provider value={{ locale, setLocale, motionEnabled, setMotionEnabled }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ locale, setLocale, motionEnabled, motionPreference, systemReduced, setMotionEnabled }}><MotionConfig reducedMotion={motionEnabled ? "user" : "always"}>{children}</MotionConfig></Context.Provider>;
 }
 export function useExperience() {
   const value = useContext(Context);

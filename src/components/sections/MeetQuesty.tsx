@@ -19,9 +19,9 @@ export function MeetQuesty() {
         <div className="mt-8 grid items-center gap-8 sm:mt-12 lg:grid-cols-2 lg:gap-16">
           <motion.div initial={{ opacity: 0, scale: 0.94 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.6, ease: "easeOut" }} className="relative mx-auto flex w-full max-w-sm justify-center">
             <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 mx-auto h-[80%] w-[80%] translate-y-6 rounded-[45%] bg-detective-orange-100" />
-            <motion.div animate={{ y: [0, -10, 0] }} transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }} className="relative flex h-[240px] w-full items-center justify-center sm:h-[340px]">
+            <div className="questy-greet relative flex h-[240px] w-full items-center justify-center sm:h-[340px]">
               <Image src={questyImage} alt="Questy reading an idea book" sizes="(min-width: 640px) 340px, 240px" className="mx-auto block h-full w-auto max-w-full object-contain object-center drop-shadow-2xl" />
-            </motion.div>
+            </div>
           </motion.div>
           <motion.div variants={staggerContainer} {...inViewOnce} className="text-center lg:text-left">
             <motion.h2 variants={fadeUp} className="font-display text-2xl font-bold text-detective-blue-900 sm:text-3xl">Hi! I&apos;m Questy.</motion.h2>

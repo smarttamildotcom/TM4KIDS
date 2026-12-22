@@ -13,7 +13,9 @@ export function QuestyHeroIllustration() {
         className="absolute inset-x-0 top-0 -z-10 mx-auto h-[85%] w-[85%] translate-y-4 rounded-[45%] bg-detective-blue-100"
       />
 
-      <div className="relative flex h-[340px] w-full items-center justify-center sm:h-[420px] lg:h-[500px]"
+      <span aria-hidden="true" className="idea-spark pointer-events-none absolute left-[6%] top-[18%] z-10 text-3xl sm:text-4xl">✨</span>
+      <span aria-hidden="true" className="idea-spark idea-spark-late pointer-events-none absolute right-[4%] top-[12%] z-10 text-3xl sm:text-4xl">⭐</span>
+      <div className="questy-greet relative flex h-[340px] w-full items-center justify-center sm:h-[420px] lg:h-[500px]"
       >
         <Image
           src={questyImage}

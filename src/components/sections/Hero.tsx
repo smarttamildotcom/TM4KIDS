@@ -14,9 +14,9 @@ export function Hero() {
         <div className="absolute -right-20 top-40 h-80 w-80 rounded-full bg-detective-orange-400/30 blur-3xl" />
       </div>
       <Container className="relative grid items-center gap-8 pb-14 pt-8 sm:pt-10 lg:grid-cols-[55%_45%] lg:gap-10 lg:pb-20 lg:pt-12">
-        <div className="text-center lg:text-left">
+        <div className="idea-enter text-center lg:text-left">
           <p className="inline-flex items-center gap-2 rounded-full bg-detective-yellow-100 px-4 py-2 font-display text-sm font-semibold text-detective-orange-600">
-            <Sparkles className="h-4 w-4" aria-hidden="true" /> {t.badge}
+            <Sparkles className="idea-spark h-4 w-4" aria-hidden="true" /> {t.badge}
           </p>
           <h1 className="mt-5 font-display text-3xl font-bold leading-tight text-detective-blue-900 sm:text-4xl lg:text-5xl">
             {t.heading} <span className="text-detective-orange-500">{t.headingAccent}</span>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { useExperience } from "@/lib/experience/ExperienceProvider";
 
 const COLORS = [
   "#1a86f0",
@@ -44,16 +45,18 @@ export function Confetti({
   durationMs?: number;
   replayKey?: string | number;
 }) {
+  const { motionEnabled } = useExperience();
   const [pieces, setPieces] = useState<Piece[] | null>(null);
 
   useEffect(() => {
+    if (!motionEnabled) { setPieces(null); return; }
     setPieces(makePieces(pieceCount));
     const timer = setTimeout(() => setPieces(null), durationMs);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pieceCount, durationMs, replayKey]);
+  }, [motionEnabled, pieceCount, durationMs, replayKey]);
 
-  if (!pieces) return null;
+  if (!motionEnabled || !pieces) return null;
 
   return (
     <div

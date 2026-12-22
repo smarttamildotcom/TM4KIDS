@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { useExperience } from "@/lib/experience/ExperienceProvider";
 
 const COLORS = ["#1a86f0", "#ffc820", "#f97316", "#22c55e", "#f5b500", "#ef4444"];
 
@@ -46,18 +47,20 @@ export function Fireworks({
   burstCount?: number;
   durationMs?: number;
 }) {
+  const { motionEnabled } = useExperience();
   const [bursts, setBursts] = useState<Burst[] | null>(null);
 
   useEffect(() => {
+    if (!motionEnabled) { setBursts(null); return; }
     setBursts(
       Array.from({ length: burstCount }, (_, index) => makeBurst(index)),
     );
     const timer = setTimeout(() => setBursts(null), durationMs);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [burstCount, durationMs]);
+  }, [motionEnabled, burstCount, durationMs]);
 
-  if (!bursts) return null;
+  if (!motionEnabled || !bursts) return null;
 
   return (
     <div
