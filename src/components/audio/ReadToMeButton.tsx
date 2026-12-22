@@ -128,8 +128,10 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
     const audio = new Audio(fallback.src);
     media.current = audio;
     audio.preload = "auto";
-    audio.playbackRate = speed === "slow" ? .84 : 1;
-    audio.preservesPitch = true;
+    // Give the existing local recording a small, playful lift at normal speed.
+    // Slow mode preserves the original pitch, and media-time marks still sync.
+    audio.playbackRate = speed === "slow" ? .84 : 1.09;
+    audio.preservesPitch = speed === "slow";
     current.current = start;
     setProgress(start + 1);
     setEngine("backup");
@@ -212,7 +214,7 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
       utterance.current = speech;
       speech.lang = voice?.lang || "en-GB";
       if (voice) speech.voice = voice;
-      speech.rate = (speed === "slow" ? .72 : .87) * chunk.rateScale;
+      speech.rate = (speed === "slow" ? .72 : .85) * chunk.rateScale;
       speech.pitch = chunk.pitch;
       speech.volume = 1;
       const valid = () => generation.current === session && utterance.current === speech;
@@ -269,7 +271,7 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
         </label>
       </div>
       {busy && <div className="flex w-full max-w-xs items-center gap-2 text-xs font-semibold text-detective-blue-700"><progress className="h-2 flex-1 overflow-hidden rounded-full accent-detective-blue-600" max={total} value={Math.max(0, progress - 1)} aria-label="Narration progress"/><span>Part {progress} of {total}</span></div>}
-      <p className="text-xs text-detective-blue-700" role="status">{state === "error" ? "The voice could not play. Tap Read to me to try again, or read the text on screen." : state === "finished" ? "Reading complete!" : state === "paused" ? "Paused. Resume continues from the current sentence." : state === "speaking" ? (engine === "backup" ? "Reading aloud with backup voice…" : "Reading aloud…") : ""}</p>
+      <p className="text-xs text-detective-blue-700" role="status">{state === "error" ? "The voice could not play. Tap Read to me to try again, or read the text on screen." : state === "finished" ? "Reading complete!" : state === "paused" ? "Paused. Resume continues from the current sentence." : state === "speaking" ? (engine === "backup" ? "Reading aloud with backup voice…" : "Questy is reading aloud…") : ""}</p>
     </div>
   );
 }

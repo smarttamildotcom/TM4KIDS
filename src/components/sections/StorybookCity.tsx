@@ -36,6 +36,12 @@ export function StorybookHome() {
       </div>
       <div className="sb-hero-image"><Image src="/storybook/hero.webp" alt="Questy welcomes you to Idea City, with gardens, shops and an inventor laboratory" fill priority sizes="(min-width: 900px) 58vw, 100vw" className="object-cover"/><div className="sb-hero-caption">Let's find your first clue! ✨</div></div>
     </section>
+    <section id="meet-questy" className="sb-shell sb-space">
+      <div className="sb-meet-questy">
+        <div className="sb-meet-portrait"><Image src={questyArt.detective} alt="Questy, the orange kitten detective with a blue cap and magnifying glass" width={300} height={340} sizes="(max-width: 760px) 180px, 250px" className="questy-greet"/></div>
+        <div className="sb-meet-copy"><h2>Meow! I’m Questy.</h2><p>I'm your little IP detective and your guide to Idea City! I love discovering clever inventions, colourful creations and the stories behind our favourite brands.</p><p>Come with me on 15 exciting adventures. We’ll solve mysteries, find clues, and learn why our ideas — and other people’s ideas — are worth respecting.</p><span className="sb-meet-promise">🔎 Be curious. Create bravely. Respect every idea.</span></div>
+      </div>
+    </section>
     <section id="journey" className="sb-shell sb-space">
       <div className="sb-section-head"><div><span className="sb-eyebrow">YOUR ADVENTURE MAP</span><h2>Explore 5 amazing districts</h2><p>15 adventures. One curious detective. Every clue counts.</p></div><Link href="/adventures" className="sb-link">View the full map <ArrowRight size={17}/></Link></div>
       <div className="sb-district-grid">{districts.map((d,i)=><Link className="sb-district sb-card" href={"/adventures#district-"+(i+1)} key={d.name}><div className="sb-district-art" style={{backgroundPosition:d.position}}/><div className="sb-district-info"><span className="sb-district-num" style={{background:d.color}}>{d.icon}</span><h3>{d.name}</h3><p>{d.description}</p><span style={{color:d.color}} className="sb-card-link">{journeyChapters[i].worldIds.length} adventures <ArrowRight size={15}/></span></div></Link>)}</div>

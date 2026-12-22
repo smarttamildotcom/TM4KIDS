@@ -37,13 +37,18 @@ export function makeNarrationChunks(paragraphs: readonly string[]): NarrationChu
       if (remaining) pieces.push(remaining);
       pieces.forEach((piece, index) => {
         const last = index === pieces.length - 1;
-        chunks.push({ text: piece, paragraph, pauseAfterMs: last ? 300 : 120,
-          pitch: /\?["”’']?$/.test(piece) ? 1.26 : /!["”’']?$/.test(piece) ? 1.30 : 1.19,
-          rateScale: /\?["”’']?$/.test(piece) ? .96 : 1 });
+        // Questy sounds bright, curious and encouraging, never rushed.
+        // The actual sentence-end event controls timing, not a guessed duration.
+        const question = /\?["”’']?$/.test(piece);
+        const delighted = /!["”’']?$/.test(piece) || /^(?:correct|yes|exactly|great|amazing|well done|brilliant)\b/i.test(piece);
+        const gentle = /^(?:almost|not quite|try again|take your time)/i.test(piece);
+        chunks.push({ text: piece, paragraph, pauseAfterMs: last ? (question ? 440 : delighted ? 350 : 300) : 140,
+          pitch: delighted ? 1.43 : question ? 1.38 : gentle ? 1.24 : 1.31,
+          rateScale: question ? .95 : gentle ? .94 : delighted ? 1.02 : 1 });
       });
     }
     const lastChunk = chunks[chunks.length - 1];
-    if (lastChunk?.paragraph === paragraph) lastChunk.pauseAfterMs = 600;
+    if (lastChunk?.paragraph === paragraph) lastChunk.pauseAfterMs = 700;
   }
   return chunks;
 }
@@ -54,7 +59,7 @@ export function chooseNarrationVoice(voices: readonly SpeechSynthesisVoice[], la
   const friendly = /\b(?:female|Samantha|Sonia|Serena|Karen|Moira|Tessa|Zira|Aria|Jenny|Libby|Emma|Ava|Allison|Susan|Victoria|Fiona|Joanna|Salli|Kimberly|Nicole|Natasha|Clara|Michelle|Amber|Ana|Sandy|Hannah|Kylie|Olivia|Cora|Mia|Nicky)\b/i;
   const score = (voice: SpeechSynthesisVoice) => {
     const locale = voice.lang.toLowerCase().replace("_", "-");
-    return (voice.localService ? 6 : 0) + (locale === lang.toLowerCase() ? 8 : locale === "en-sg" ? 7 : locale === "en-gb" ? 5 : locale === "en-us" ? 3 : 0) + (friendly.test(voice.name) ? 4 : 0) + (voice.default ? 1 : 0);
+    return (voice.localService ? 6 : 0) + (/Natural|Enhanced|Premium|High Quality/i.test(voice.name) ? 12 : 0) + (locale === lang.toLowerCase() ? 8 : locale === "en-sg" ? 7 : locale === "en-gb" ? 5 : locale === "en-us" ? 3 : 0) + (friendly.test(voice.name) ? 4 : 0) + (voice.default ? 1 : 0);
   };
   return english.filter(voice => friendly.test(voice.name) && !/\bmale\b/i.test(voice.name)).sort((a, b) => score(b) - score(a))[0];
 }

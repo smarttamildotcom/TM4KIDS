@@ -196,3 +196,14 @@ html[data-motion="off"] :is(.sb-btn,.sb-card):hover{transform:none}
 
 @media(max-width:760px){.sb-quick-games{grid-template-columns:repeat(2,minmax(0,1fr))}.sb-quick-games>*:last-child{grid-column:1 / -1;width:calc(50% - 6px);justify-self:center}}
 @media(max-width:420px){.sb-quick-games{grid-template-columns:1fr}.sb-quick-games>*:last-child{width:100%}}
+
+/* Questy's introduction and story illustration sizing */
+.sb-meet-questy {display:grid;grid-template-columns:minmax(120px,.55fr) minmax(0,1.45fr);align-items:center;gap:30px;background:#ecf6ff;border:1px solid #d4e8f6;border-radius:26px;padding:24px clamp(24px,4vw,52px);overflow:hidden;}
+.sb-meet-portrait{display:grid;place-items:center;position:relative;isolation:isolate;min-height:190px}
+.sb-meet-portrait::before{content:"";position:absolute;z-index:-1;width:min(100%,235px);aspect-ratio:1;border-radius:50%;background:#ffedb2}
+.sb-meet-portrait img{width:min(100%,230px);height:230px;object-fit:contain;filter:drop-shadow(0 6px 8px #12395425)}
+.sb-meet-copy h2{font-size:clamp(30px,3vw,43px);margin:0 0 12px;color:#12385d}
+.sb-meet-copy p{margin:0 0 10px;max-width:780px;font-size:clamp(15px,1.35vw,18px)}
+.sb-meet-promise{display:inline-block;color:#1c6944;font-weight:800;margin-top:7px;font-size:15px}
+.sb-story-picture img.sb-scene-art{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#fff7e6;max-height:none}
+@media(max-width:760px){.sb-meet-questy{grid-template-columns:1fr;gap:14px;padding:20px}.sb-meet-portrait{min-height:150px}.sb-meet-portrait img{width:170px;height:170px}.sb-meet-portrait::before{width:165px}.sb-meet-copy{text-align:center}.sb-meet-copy p{font-size:15px}.sb-story-picture img.sb-scene-art{max-height:none}}
