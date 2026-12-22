@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { quickGames } from "@/components/sections/StorybookCity";
-import { ReadToMeButton } from "@/components/audio/ReadToMeButton";
 const mysteries=[
  {q:"Mia creates a new comic. Which clue is her original creative work?",choices:["Her comic","A cloud","The paper price"],answer:0,why:"A comic is an original creative work."},
  {q:"A bakery wants people to recognise its products. What could help?",choices:["A rainy day","A distinctive name and logo","A shopping bag price"],answer:1,why:"A brand name or logo can help people recognise a business."},
@@ -28,7 +27,7 @@ export function StorybookFun(){
  const instruction=game===2?scramble.clue:quiz.q;
  return <main className="storybook sb-shell sb-space"><div className="sb-section-head"><div><span className="sb-eyebrow">PLAY WITH QUESTY</span><h1 className="sb-page-title">Fun Zone</h1><p>Pick a quick game. No login needed, just curiosity!</p></div><Link href="/adventures" className="sb-link">Back to adventures <ArrowRight size={17}/></Link></div>
  <div className="sb-game-grid sb-quick-games">{quickGames.map((g,i)=><button key={g.title} className={"sb-card sb-game sb-game-picker "+(game===i?"sb-selected":"")} onClick={()=>selectGame(i)} type="button" aria-pressed={game===i}><div className="sb-game-art" style={{backgroundPosition:g.position}}/><div className="sb-district-info"><h3>{g.title}</h3><p>{g.description}</p><span className="sb-card-link">{game===i?"Playing":"Play now"} →</span></div></button>)}</div>
- <section className="sb-card sb-play" aria-label={quickGames[game].title}><div className="sb-section-head"><div><h2>{quickGames[game].title}</h2><p>{instruction}</p></div><button className="sb-btn sb-outline" onClick={reset}><RotateCcw size={16}/> Restart</button></div><ReadToMeButton text={instruction} label="Read clue to me"/>
+ <section className="sb-card sb-play" aria-label={quickGames[game].title}><div className="sb-section-head"><div><h2>{quickGames[game].title}</h2><p>{instruction}</p></div><button className="sb-btn sb-outline" onClick={reset}><RotateCcw size={16}/> Restart</button></div>
  {(game===0||game===1)&&<div className="sb-choices">{quiz.choices.map((choice,i)=><button type="button" disabled={solved} className={answer===i?(solved?"correct":"retry"):""} key={choice} onClick={()=>choose(i)}>{choice}</button>)}</div>}
  {game===2&&<div className="sb-scramble"><div className="sb-letter-row">{scramble.mix.split("").map((l,i)=><span key={i}>{l}</span>)}</div><form onSubmit={e=>{e.preventDefault();checkWord()}}><label htmlFor="secret-word">Your answer</label><input id="secret-word" value={word} onChange={e=>setWord(e.target.value)} autoComplete="off" maxLength={scramble.word.length} disabled={solved}/><button className="sb-btn sb-orange" disabled={solved}>Check answer</button></form></div>}
  <p aria-live="polite" className={solved?"sb-feedback sb-success":"sb-feedback"}>{feedback}</p>{solved&&game!==0&&<button className="sb-btn sb-blue" onClick={()=>{setRound(r=>r+1);reset()}}>Next puzzle <ArrowRight size={17}/></button>}{solved&&game===0&&<p>Come back tomorrow for another daily mystery!</p>}</section></main>

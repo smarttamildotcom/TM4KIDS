@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import recordings from "@/lib/narration-recordings.json";
 import { Pause, Play, RotateCcw, Square, Volume2 } from "lucide-react";
@@ -22,6 +23,8 @@ const secondary = "inline-flex min-h-11 items-center justify-center gap-2 rounde
 const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-detective-blue-700 px-4 py-2 font-display text-sm font-bold text-white hover:bg-detective-blue-600";
 
 export function ReadToMeButton({ text, paragraphs, label = "Read to me", className = "", onParagraphChange, fallbackId, resetKey }: ReadToMeButtonProps) {
+  const pathname = usePathname();
+  const inAdventure = /^\/worlds\/(?:[1-9]|1[0-5])\/?$/.test(pathname ?? "");
   const content = JSON.stringify(paragraphs ?? [text ?? ""]);
   const chunks = useMemo(() => makeNarrationChunks(JSON.parse(content) as string[]), [content]);
   const recorded = fallbackId ? recordingMap[fallbackId] : undefined;
@@ -209,7 +212,7 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
       utterance.current = speech;
       speech.lang = voice?.lang || "en-GB";
       if (voice) speech.voice = voice;
-      speech.rate = (speed === "slow" ? .72 : .86) * chunk.rateScale;
+      speech.rate = (speed === "slow" ? .72 : .87) * chunk.rateScale;
       speech.pitch = chunk.pitch;
       speech.volume = 1;
       const valid = () => generation.current === session && utterance.current === speech;
@@ -247,7 +250,7 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
     setState("paused");
   }
 
-  if (!chunks.length) return null;
+  if (!inAdventure || !chunks.length) return null;
   if (supported === false) return <p className={`text-sm text-detective-blue-700 ${className}`}>Read to me is not available in this browser. You can still read the text below.</p>;
   const busy = state === "speaking" || state === "paused";
   const total = engine === "backup" && fallback ? fallback.marks.length : chunks.length;
