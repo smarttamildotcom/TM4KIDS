@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { CinematicAdventurePreview } from "@/components/sections/CinematicAdventurePreview";
 import { Hero } from "@/components/sections/Hero";
 import { MeetQuesty } from "@/components/sections/MeetQuesty";
 import { AdventureMap } from "@/components/sections/AdventureMap";
@@ -21,6 +22,7 @@ export default function HomePage() {
       <main id="main">
         <Hero />
         <MeetQuesty />
+        <CinematicAdventurePreview />
         <AdventureMap />
         <FeatureCards />
         <FAQ />
