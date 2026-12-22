@@ -36,12 +36,18 @@ function Passage({ title, scenes, onNext, worldId }: { title: string; scenes: { 
   const narration = [title, ...paragraphs];
   const scene = scenes[sceneIndex];
   const picture = scene?.image?.landscape;
+  // Small story WebPs are preloaded so scene changes can follow narration promptly.
+  useEffect(() => {
+    const images = scenes.flatMap(item => item.image?.landscape?.endsWith(".webp") ? [item.image.landscape] : []);
+    const preloads = images.map(src => { const image = new window.Image(); image.src = src; return image; });
+    return () => { preloads.length = 0; };
+  }, [scenes]);
   function onReading(index: number | null) {
     setActiveParagraph(index);
     if (index !== null) setSceneIndex(Math.max(0, Math.min(scenes.length - 1, index - 1)));
   }
   function selectScene(index: number) { stopAllNarration(); setSceneIndex(index); }
-  return <section className="sb-passage rounded-2xl border border-sky-100 bg-white p-4 sm:p-6"><div className="sb-story-picture">{picture ? <Image src={picture} alt={scene?.title ?? "Adventure story illustration"} width={1280} height={720} sizes="(max-width: 760px) 90vw, 40vw" className="sb-scene-art"/> : <Image src={worldQuestyArt[worldId].src} alt={worldQuestyArt[worldId].alt} sizes="(min-width: 900px) 30vw, 80vw" className="max-h-[420px] w-full object-contain p-6"/>}<p>Scene {sceneIndex+1} of {scenes.length} · {scene?.title}</p><div className="flex flex-wrap justify-center gap-2 bg-white p-3" aria-label="Choose story scene">{scenes.map((s,i)=><button key={i} type="button" aria-label={`Scene ${i+1}: ${s.title}`} aria-pressed={sceneIndex===i} onClick={()=>selectScene(i)} className={`min-h-10 min-w-10 rounded-full border font-bold ${sceneIndex===i?"bg-detective-blue-700 text-white border-detective-blue-700":"bg-white text-detective-blue-800 border-detective-blue-200"}`}>{i+1}</button>)}</div></div><div>
+  return <section className="sb-passage rounded-2xl border border-sky-100 bg-white p-4 sm:p-6"><div className="sb-story-picture">{picture ? <Image src={picture} alt={scene?.title ?? "Adventure story illustration"} width={1280} height={720} unoptimized={picture.endsWith(".webp")} loading="eager" sizes="(max-width: 760px) 90vw, 40vw" className="sb-scene-art"/> : <Image src={worldQuestyArt[worldId].src} alt={worldQuestyArt[worldId].alt} sizes="(min-width: 900px) 30vw, 80vw" className="max-h-[420px] w-full object-contain p-6"/>}<p>Scene {sceneIndex+1} of {scenes.length} · {scene?.title}</p><div className="flex flex-wrap justify-center gap-2 bg-white p-3" aria-label="Choose story scene">{scenes.map((s,i)=><button key={i} type="button" aria-label={`Scene ${i+1}: ${s.title}`} aria-pressed={sceneIndex===i} onClick={()=>selectScene(i)} className={`min-h-10 min-w-10 rounded-full border font-bold ${sceneIndex===i?"bg-detective-blue-700 text-white border-detective-blue-700":"bg-white text-detective-blue-800 border-detective-blue-200"}`}>{i+1}</button>)}</div></div><div>
     <div><p className="text-[11px] font-black uppercase tracking-wider text-orange-600">📖 Adventure Passage</p><h3 className="mt-1 font-display text-xl font-black text-blue-950 sm:text-3xl">Read or listen to the story</h3><p className="mt-1 text-sm text-blue-700">Listen sentence by sentence, or read at your own pace.</p></div>
     <ReadToMeButton className="mt-4" paragraphs={narration} fallbackId={`w${worldId}-passage`} onParagraphChange={onReading} />
     <div className="mt-4 space-y-3 rounded-2xl bg-gradient-to-b from-sky-50 to-amber-50 p-3 text-[15px] leading-7 text-blue-950 sm:p-5 sm:text-base">
