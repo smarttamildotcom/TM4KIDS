@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+import { worldQuestyArt } from "@/lib/questy-art";
 import { ReadToMeButton } from "@/components/audio/ReadToMeButton";
 import { stopAllNarration } from "@/lib/narration";
 import { ActivityZone } from "@/components/sections/ActivityZone";
@@ -19,7 +21,7 @@ const steps = [
   { id: "activities", label: "Free Activities", emoji: "🎮" },
 ] as const;
 
-const primary = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-sky-500 px-4 py-2 text-xs font-display font-bold text-white shadow-sm sm:text-sm";
+const primary = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-detective-orange-500 px-4 py-2 text-xs font-display font-bold text-white shadow-sm sm:text-sm";
 const secondary = "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border-2 border-blue-200 bg-white px-4 py-2 text-xs font-display font-bold text-blue-900 sm:text-sm";
 
 function Rail({ step }: { step: Step }) {
@@ -27,17 +29,17 @@ function Rail({ step }: { step: Step }) {
   return <div className="rounded-2xl bg-white/95 px-2 py-2 shadow-lg sm:px-4 sm:py-3"><div className="flex items-start justify-between">{steps.map((x, i) => <div key={x.id} className="flex min-w-0 flex-1 items-start"><div className="flex min-w-0 flex-1 flex-col items-center text-center"><div className={`grid h-7 w-7 place-items-center rounded-full text-[10px] font-black sm:h-8 sm:w-8 sm:text-xs ${i === active ? "bg-orange-500 text-white" : i < active ? "bg-green-500 text-white" : "bg-sky-100 text-blue-700"}`}>{i < active ? <Check className="h-3.5 w-3.5" /> : i + 1}</div><div className="text-sm sm:text-base">{x.emoji}</div><p className="text-[8px] font-extrabold leading-none text-blue-800 sm:text-[10px]">{x.label}</p></div>{i < steps.length - 1 && <ChevronRight className="mt-3 hidden h-4 w-4 text-sky-400 sm:block" />}</div>)}</div></div>;
 }
 
-function Passage({ title, paragraphs, onNext, worldId }: { title: string; paragraphs: string[]; onNext: () => void; worldId: number }) {
+function Passage({ title, paragraphs, onNext, worldId, picture }: { title: string; paragraphs: string[]; onNext: () => void; worldId: number; picture?: string }) {
   const [activeParagraph, setActiveParagraph] = useState<number | null>(null);
   const narration = [title, ...paragraphs];
-  return <section className="mx-auto max-w-4xl rounded-2xl border-2 border-sky-100 bg-white p-4 shadow-lg sm:p-7">
+  return <section className="sb-passage rounded-2xl border border-sky-100 bg-white p-4 sm:p-6"><div className="sb-story-picture">{picture ? <Image src={picture} alt="Adventure story illustration" width={640} height={640} className="h-full w-full object-cover"/> : <Image src={worldQuestyArt[worldId].src} alt={worldQuestyArt[worldId].alt} sizes="(min-width: 900px) 30vw, 80vw" className="max-h-[420px] w-full object-contain p-6"/>}<p>Read along with Questy</p></div><div>
     <div><p className="text-[11px] font-black uppercase tracking-wider text-orange-600">📖 Adventure Passage</p><h3 className="mt-1 font-display text-xl font-black text-blue-950 sm:text-3xl">Read or listen to the story</h3><p className="mt-1 text-sm text-blue-700">Listen sentence by sentence, or read at your own pace.</p></div>
     <ReadToMeButton className="mt-4" paragraphs={narration} fallbackId={`w${worldId}-passage`} onParagraphChange={setActiveParagraph} />
     <div className="mt-4 space-y-3 rounded-2xl bg-gradient-to-b from-sky-50 to-amber-50 p-3 text-[15px] leading-7 text-blue-950 sm:p-5 sm:text-base">
       {paragraphs.map((paragraph, index) => <p key={`${index}-${paragraph.slice(0, 20)}`} data-reading={activeParagraph === index + 1 ? "true" : undefined} className={`rounded-xl border border-transparent px-3 py-2 transition-colors ${activeParagraph === index + 1 ? "border-yellow-400 bg-yellow-100 ring-1 ring-yellow-300" : ""}`}>{paragraph}</p>)}
     </div>
-    <div className="mt-5 text-center"><button type="button" onClick={() => { stopAllNarration(); onNext(); }} className={primary}>Find the Clues <ArrowRight className="h-3.5 w-3.5" /></button></div>
-  </section>;
+    <div className="mt-5 text-right"><button type="button" onClick={() => { stopAllNarration(); onNext(); }} className={primary}>Find the Clues <ArrowRight className="h-3.5 w-3.5" /></button></div>
+  </div></section>;
 }
 
 function questionNarration(q: AdventureQuestion) {
@@ -87,8 +89,8 @@ export function AdventureExperience({ world, isCompleted, onComplete, onNextWorl
   const finalMessage = finalScore === 10 ? "Amazing! Master Idea Adventurer!" : (finalScore ?? 0) >= 7 ? "Brilliant Idea Explorer!" : (finalScore ?? 0) >= 4 ? "Great investigating! Let's look at a few clues again." : "Questy needs your help! Let's revisit some adventures.";
   const passage = content.scenes.map((scene) => scene.text);
 
-  return <div className="mt-4 overflow-hidden rounded-2xl border border-sky-100 bg-gradient-to-b from-sky-50 via-white to-amber-50 shadow-lg sm:mt-8"><header className="bg-gradient-to-r from-blue-600 via-sky-500 to-blue-500 p-3 sm:p-6"><div className="grid items-center gap-3 lg:grid-cols-[.72fr_1.28fr]"><div className="flex items-center gap-3 text-white"><div className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-[3px] border-yellow-300 bg-gradient-to-br from-yellow-300 to-orange-400"><div className="text-center"><div className="text-sm">{content.icon}</div><div className="font-display text-xl font-black">{world.id}</div></div></div><div><p className="text-[11px] font-black text-yellow-200 sm:text-sm">Adventure {world.id}</p><h2 className="font-display text-2xl font-black sm:text-4xl">{content.title}</h2><p className="text-xs font-semibold sm:text-base">{content.subtitle}</p></div></div><Rail step={step} /></div></header><div className="p-2.5 sm:p-5 lg:p-6">
-    {step === "passage" && <Passage key={`passage-${world.id}`} title={content.title} paragraphs={passage} worldId={world.id} onNext={() => setStep("clues")} />}
+  return <div className="mt-4 overflow-hidden rounded-2xl border border-sky-100 bg-gradient-to-b from-sky-50 via-white to-amber-50 shadow-lg sm:mt-8"><header className="bg-[#12385d] p-3 sm:p-6"><div className="grid items-center gap-3 lg:grid-cols-[.72fr_1.28fr]"><div className="flex items-center gap-3 text-white"><div className="grid h-14 w-14 shrink-0 place-items-center rounded-full border-[3px] border-yellow-300 bg-gradient-to-br from-yellow-300 to-orange-400"><div className="text-center"><div className="text-sm">{content.icon}</div><div className="font-display text-xl font-black">{world.id}</div></div></div><div><p className="text-[11px] font-black text-yellow-200 sm:text-sm">Adventure {world.id}</p><h2 className="font-display text-2xl font-black sm:text-4xl">{content.title}</h2><p className="text-xs font-semibold sm:text-base">{content.subtitle}</p></div></div><Rail step={step} /></div></header><div className="p-2.5 sm:p-5 lg:p-6">
+    {step === "passage" && <Passage key={`passage-${world.id}`} title={content.title} paragraphs={passage} picture={content.scenes[0]?.image?.landscape} worldId={world.id} onNext={() => setStep("clues")} />}
     {step === "clues" && <Question key={`${world.id}-${q}`} q={content.questions[q]} n={q + 1} worldId={world.id} onNext={() => q === 4 ? setStep("discovery") : setQ((v) => v + 1)} />}
     {step === "discovery" && <section className="mx-auto max-w-4xl rounded-2xl border-2 border-yellow-200 bg-white p-4 shadow-lg sm:p-7"><div className="text-center"><div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-yellow-100 text-2xl">💡</div><p className="mt-2 text-xs font-black uppercase text-orange-600">Questy&apos;s Discovery</p><h3 className="font-display text-xl font-black text-blue-950 sm:text-3xl">You found the idea!</h3></div><ReadToMeButton className="mt-4" paragraphs={content.discovery.flatMap(item => [item.title, item.body])} label="Read discoveries" fallbackId={`w${world.id}-discovery`}/><div className="mt-4 grid gap-2 sm:grid-cols-3">{content.discovery.map((x) => <article key={x.title} className="rounded-xl border-2 border-sky-100 bg-sky-50 p-3.5 sm:p-5"><Sparkles className="h-5 w-5 text-orange-500" /><h4 className="mt-2 font-display font-black text-blue-950">{x.title}</h4><p className="mt-1 text-sm text-blue-900 sm:text-base">{x.body}</p></article>)}</div><div className="mt-5 text-center"><button onClick={openCaseFile} className={primary}>Open My Case File <ArrowRight className="h-3.5 w-3.5" /></button></div></section>}
     {step === "file" && <section className="mx-auto max-w-4xl rounded-2xl border-2 border-sky-100 bg-white p-4 shadow-lg sm:p-7"><div className="flex justify-between gap-2"><div><p className="text-xs font-black uppercase text-orange-600">📋 Case File #{world.id}</p><h3 className="font-display text-xl font-black text-blue-950 sm:text-3xl">What I Discovered</h3></div><span className="h-fit rounded-full bg-green-100 px-3 py-1.5 text-xs font-black text-green-800">✓ CASE SOLVED</span></div><ReadToMeButton className="mt-4" paragraphs={content.caseFile} label="Read case file" fallbackId={`w${world.id}-file`}/><div className="mt-4 grid gap-2 sm:grid-cols-2">{content.caseFile.map((x) => <div key={x} className="flex gap-2 rounded-xl bg-sky-50 p-3 text-sm text-blue-950 sm:text-base"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-green-500 text-white"><Check className="h-3.5 w-3.5" /></span>{x}</div>)}</div><div className="mt-5 flex flex-wrap gap-2"><button onClick={() => { stopAllNarration(); setStep("activities"); }} className={primary}>Free Activities <ArrowRight className="h-3.5 w-3.5" /></button><button onClick={() => { stopAllNarration(); setQ(0); setStep("passage"); }} className={secondary}><RotateCcw className="h-3.5 w-3.5" />Replay</button></div></section>}

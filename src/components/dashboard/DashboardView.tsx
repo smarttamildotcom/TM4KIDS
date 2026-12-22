@@ -1,5 +1,10 @@
 "use client";
 
+import Link from "next/link";
+import Image from "next/image";
+import { questyArt } from "@/lib/questy-art";
+import { journeyChapters } from "@/lib/worlds";
+import { districts } from "@/components/sections/StorybookCity";
 import { motion } from "framer-motion";
 import { Award, BookOpen, Coins, Zap } from "lucide-react";
 import { Container } from "@/components/ui/Container";
@@ -24,7 +29,7 @@ export function DashboardView() {
   const coursePercent = Math.round((completedCount / TOTAL_WORLDS) * 100);
 
   return (
-    <Container className="space-y-8 sm:space-y-10">
+    <Container className="storybook space-y-6 sm:space-y-8"><div className="sb-hq-welcome"><div><span className="sb-eyebrow">MY DETECTIVE HQ</span><h1>Welcome back, Detective!</h1><p>Your next clue is waiting. Keep exploring Idea City.</p><Link href={"/worlds/"+nextWorld.id} className="sb-btn sb-orange">Continue adventure →</Link></div><Image src={questyArt.celebrating} alt="Questy cheering you on" className="h-36 w-auto object-contain sm:h-44"/></div>
       <ProfileCard
         name={player.name}
         avatarEmoji={player.avatarEmoji}
@@ -129,7 +134,7 @@ export function DashboardView() {
         </section>
       </div>
 
-      <section
+      <section className="sb-card p-5"><h2>Your district progress</h2><div className="sb-map-tabs">{districts.map((district,i)=>{const ids=journeyChapters[i].worldIds;return <Link key={district.name} href={"/adventures#district-"+(i+1)} className="sb-hq-district"><span>{district.icon}</span><strong>{district.name}</strong><small>{ids.filter(id=>player.completedWorldIds.includes(id)).length} / {ids.length} solved</small></Link>})}</div></section><div className="sb-home-bottom"><Link className="sb-banner" href="/fun-zone"><div><h2>🎮 Fun Zone</h2><p>Take a quick brain break.</p></div></Link><Link className="sb-banner" href="/books"><div><h2>📚 Book Corner</h2><p>Find more creative activities.</p></div></Link></div><section
         aria-labelledby="badges-heading"
         className="rounded-[2rem] border-2 border-detective-blue-100 bg-white p-6 shadow-md sm:p-8"
       >
