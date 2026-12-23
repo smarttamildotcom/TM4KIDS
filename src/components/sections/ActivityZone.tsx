@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Check, PawPrint, Sparkles } from "lucide-react";
 import { memoryPictureLabels } from "@/lib/memory-pictures";
+import { playSoundEffect } from "@/lib/audio";
 import { stopAllNarration } from "@/lib/narration";
 import { ArtworkGame } from "./ArtworkGame";
 import type { World } from "@/lib/worlds";
@@ -26,7 +27,7 @@ function Matching({world}:{world:World}){
  const [selected,setSelected]=useState<number|null>(null);
  const [done,setDone]=useState<number[]>([]);
  const [feedback,setFeedback]=useState("Choose a clue, then its matching answer.");
- return <><p role="status" className="mb-3 font-bold">{done.length===pairs.length?"Great detective work! All matched.":feedback}</p><div className="grid grid-cols-2 gap-3"><div className="grid gap-2">{pairs.map((p,i)=><button key={i} className={btn+(selected===i?" ring-2 ring-orange-500":"")} disabled={done.includes(i)} aria-pressed={selected===i} onClick={()=>setSelected(i)}>{p.q}{done.includes(i)?" ✓":""}</button>)}</div><div className="grid gap-2">{order.map(i=><button key={i} className={btn} disabled={done.includes(i)||selected===null} onClick={()=>{if(selected===i){setDone(d=>[...d,i]);setSelected(null);setFeedback("Correct match!");}else setFeedback("Try another match.");}}>{pairs[i].a}</button>)}</div></div></>;
+ return <><p role="status" className="mb-3 font-bold">{done.length===pairs.length?"Great detective work! All matched.":feedback}</p><div className="grid grid-cols-2 gap-3"><div className="grid gap-2">{pairs.map((p,i)=><button key={i} className={btn+(selected===i?" ring-2 ring-orange-500":"")} disabled={done.includes(i)} aria-pressed={selected===i} onClick={()=>setSelected(i)}>{p.q}{done.includes(i)?" ✓":""}</button>)}</div><div className="grid gap-2">{order.map(i=><button key={i} className={btn} disabled={done.includes(i)||selected===null} onClick={()=>{playSoundEffect(selected===i?"correct":"retry");if(selected===i){setDone(d=>[...d,i]);setSelected(null);setFeedback("Correct match!");}else setFeedback("Try another match.");}}>{pairs[i].a}</button>)}</div></div></>;
 }
 function Memory({world}:{world:World}){
  const labels=memoryPictureLabels[world.id] ?? memoryPictureLabels[1];
@@ -49,6 +50,7 @@ function Memory({world}:{world:World}){
   if(open.length===0){setOpen([i]);setMessage("Find the matching picture.");return;}
   setMoves(m=>m+1);
   const first=open[0];
+  playSoundEffect(cards[first]===cards[i]?"correct":"retry");
   if(cards[first]===cards[i]){
    setDone(d=>[...d,first,i]);setOpen([]);setMessage("Great match!");
   }else{setOpen([first,i]);setMessage("Not quite — try again!");}
