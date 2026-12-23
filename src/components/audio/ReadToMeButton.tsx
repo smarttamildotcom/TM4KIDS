@@ -25,7 +25,8 @@ const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-
 
 export function ReadToMeButton({ text, paragraphs, label = "Read to me", className = "", onParagraphChange, fallbackId, resetKey, preferRecording = false }: ReadToMeButtonProps) {
   const pathname = usePathname();
-  const inAdventure = /^\/worlds\/(?:[1-9]|1[0-5])\/?$/.test(pathname ?? "");
+  const match = /^\/worlds\/([1-9]|1[0-5])\/?$/.exec(pathname ?? "");
+  const inAdventure = !!match && fallbackId === `w${match[1]}-passage`;
   const content = JSON.stringify(paragraphs ?? [text ?? ""]);
   const chunks = useMemo(() => makeNarrationChunks(JSON.parse(content) as string[]), [content]);
   const recorded = fallbackId ? recordingMap[fallbackId] : undefined;
