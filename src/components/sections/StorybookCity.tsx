@@ -41,7 +41,7 @@ export function StorybookHome() {
   return <div className="storybook">
     <section className="sb-shell sb-hero">
       <div className="sb-hero-copy idea-enter"><span className="sb-eyebrow"><Sparkles size={17}/> LITTLE IP DETECTIVES</span>
-        <h1>{locale==="en"?"Big Ideas.":t.heading} <em>{locale==="en"?"Little Detectives.":t.headingAccent}</em></h1>
+        <h1>{locale==="en"?<>Big Ideas.<br/><em style={{whiteSpace:"nowrap"}}>Little Detectives.</em></>:<>{t.heading} <em>{t.headingAccent}</em></>}</h1>
         <p>{locale==="en"?"Join Questy on 15 exciting adventures, solve mysteries and discover the magic behind everyday ideas.":t.intro}</p>
         <div className="sb-actions"><Link href="/worlds/1" className="sb-btn sb-orange"><Play size={18}/> {locale==="en"?"Let’s Begin!":"Start Adventure"}</Link><Link href="/adventures" className="sb-btn sb-outline"><Map size={18}/> Explore Idea City</Link></div>
         <div className="sb-free"><Check size={17}/> All 15 adventures are free to explore!</div>
