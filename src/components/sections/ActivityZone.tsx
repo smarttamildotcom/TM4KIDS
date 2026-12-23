@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ReadToMeButton } from "@/components/audio/ReadToMeButton";
 import { stopAllNarration } from "@/lib/narration";
 import { ArtworkGame } from "./ArtworkGame";
 import type { World } from "@/lib/worlds";
@@ -16,7 +15,7 @@ export function ActivityZone({world}:{world:World}){
  return <section className="mt-8 rounded-[2rem] border-2 border-sky-200 bg-sky-50 p-4 sm:p-7" aria-label="Activity Zone">
  <h2 className="text-2xl font-bold text-sky-900">Free Activities</h2><p className="my-2 text-sky-900">Play, practise and create! Replay any game without changing your Adventure score.</p>
  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{modes.map(m=><button key={m} className={btn+(mode===m?" ring-2 ring-orange-500":"")} aria-pressed={mode===m} onClick={()=>{stopAllNarration();setMode(m);setRound(r=>r+1);}}>{m}</button>)}</div>
- {mode&&<div className="mt-4 rounded-2xl bg-white p-3 sm:p-5"><ReadToMeButton className="mb-3" text={instructions[mode]} label="Read game instructions" fallbackId={`game-${mode}`} resetKey={round}/><button className={btn} onClick={()=>{stopAllNarration();setRound(r=>r+1);}}>Restart {mode}</button><div key={world.id+":"+mode+":"+round} className="mt-4">{mode==="Matching"?<Matching world={world}/>:mode==="Memory"?<Memory world={world}/>:<ArtworkGame id={world.id} mode={mode}/>}</div></div>}
+ {mode&&<div className="mt-4 rounded-2xl bg-white p-3 sm:p-5"><p className="mb-3 text-sm font-semibold text-sky-900">{instructions[mode]}</p><button className={btn} onClick={()=>{stopAllNarration();setRound(r=>r+1);}}>Restart {mode}</button><div key={world.id+":"+mode+":"+round} className="mt-4">{mode==="Matching"?<Matching world={world}/>:mode==="Memory"?<Memory world={world}/>:<ArtworkGame id={world.id} mode={mode}/>}</div></div>}
  </section>;
 }
 function Matching({world}:{world:World}){
