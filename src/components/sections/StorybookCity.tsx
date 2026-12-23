@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, Map, Play, Sparkles } from "lucide-react";
 import { useExperience } from "@/lib/experience/ExperienceProvider";
 import { useGame } from "@/lib/gamification/GameProvider";
@@ -26,6 +26,18 @@ const points = [[13,36],[21,39],[29,37],[39,33],[47,35],[55,35],[63,34],[72,35],
 
 export function StorybookHome() {
   const {t,locale} = useExperience();
+  const portraitRef = useRef<HTMLDivElement>(null);
+  const [greet, setGreet] = useState(false);
+  useEffect(() => {
+    const node = portraitRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === "undefined") { setGreet(true); return; }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { setGreet(true); observer.disconnect(); }
+    }, { threshold: .25 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   return <div className="storybook">
     <section className="sb-shell sb-hero">
       <div className="sb-hero-copy idea-enter"><span className="sb-eyebrow"><Sparkles size={17}/> LITTLE IP DETECTIVES</span>
@@ -34,11 +46,11 @@ export function StorybookHome() {
         <div className="sb-actions"><Link href="/worlds/1" className="sb-btn sb-orange"><Play size={18}/> Start Adventure</Link><Link href="/adventures" className="sb-btn sb-outline"><Map size={18}/> Explore Idea City</Link></div>
         <div className="sb-free"><Check size={17}/> All 15 adventures are free to explore!</div>
       </div>
-      <div className="sb-hero-image"><Image src="/storybook/hero.webp" alt="Questy welcomes you to Idea City, with gardens, shops and an inventor laboratory" fill priority sizes="(min-width: 900px) 58vw, 100vw" className="object-cover"/><div className="sb-hero-caption">Let's find your first clue! ✨</div></div>
+      <div className="sb-hero-image"><Image src="/storybook/hero.webp" alt="Questy welcomes you to Idea City, with gardens, shops and an inventor laboratory" fill priority sizes="(min-width: 900px) 58vw, 100vw" className="object-cover cine-home-camera"/><div aria-hidden="true" className="cine-home-sunlight"/><div className="cine-hero-stars" aria-hidden="true"><Sparkles className="cine-hero-star cine-hero-star-one"/><Sparkles className="cine-hero-star cine-hero-star-two"/><Sparkles className="cine-hero-star cine-hero-star-three"/></div><div className="sb-hero-caption">Let's find your first clue! ✨</div></div>
     </section>
     <section id="meet-questy" className="sb-shell sb-space">
       <div className="sb-meet-questy">
-        <div className="sb-meet-portrait"><Image src={questyArt.detective} alt="Questy, the orange kitten detective with a blue cap and magnifying glass" width={300} height={340} sizes="(max-width: 760px) 180px, 250px" className="questy-greet"/></div>
+        <div ref={portraitRef} className={`sb-meet-portrait cine-questy-portrait ${greet?"cine-questy-welcome":""}`}><span aria-hidden="true" className="cine-questy-halo"/><Image src={questyArt.detective} alt="Questy, the orange kitten detective with a blue cap and magnifying glass" width={300} height={340} sizes="(max-width: 760px) 180px, 250px" className="cine-questy-character"/><span aria-hidden="true" className="cine-questy-sparkle cine-questy-sparkle-one"><Sparkles /></span><span aria-hidden="true" className="cine-questy-sparkle cine-questy-sparkle-two"><Sparkles /></span></div>
         <div className="sb-meet-copy"><h2>Meow! I’m Questy.</h2><p>I'm your little IP detective and your guide to Idea City! I love discovering clever inventions, colourful creations and the stories behind our favourite brands.</p><p>Come with me on 15 exciting adventures. We’ll solve mysteries, find clues, and learn why our ideas — and other people’s ideas — are worth respecting.</p><span className="sb-meet-promise">🔎 Be curious. Create bravely. Respect every idea.</span></div>
       </div>
     </section>
