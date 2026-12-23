@@ -16,7 +16,7 @@ type ReadToMeButtonProps = {
   resetKey?: string | number | null;
   preferRecording?: boolean;
 };
-type Recording = { src: string; signature: string; marks: { start: number; end: number; paragraph: number }[] };
+type Recording = { src: string; signature: string; voice?: "coral"; marks: { start: number; end: number; paragraph: number }[] };
 const recordingMap = recordings as Record<string, Recording>;
 type Playback = "idle" | "speaking" | "paused" | "finished" | "error";
 
@@ -122,9 +122,9 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
     const audio = new Audio(fallback.src);
     media.current = audio;
     audio.preload = "auto";
-    // Gentle speed retains Questy's playful recording pitch.
-    audio.playbackRate = 1.09;
-    audio.preservesPitch = false;
+    // Coral recordings already include the approved gentle delivery. Do not alter the voice.
+    audio.playbackRate = fallback.voice === "coral" ? 1 : 1.09;
+    audio.preservesPitch = fallback.voice === "coral";
     current.current = start;
     setProgress(start + 1);
     setEngine("backup");
@@ -136,7 +136,7 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
       const resume = current.current;
       invalidate(); releaseNarration(stop);
       recordingFailed.current = true; useBackup.current = false;
-      if ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window) { playFrom(resume, false, true); return; }
+      if (fallback.voice !== "coral" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window) { playFrom(resume, false, true); return; }
       setState("error"); notify.current?.(null);
     };
     const finish = () => {
@@ -263,9 +263,10 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
         {busy && <button type="button" onClick={stop} className={secondary}><Square className="h-4 w-4" aria-hidden="true"/>Stop</button>}
         {busy && <button type="button" onClick={() => playFrom(0)} className={secondary} aria-label="Replay from the beginning"><RotateCcw className="h-4 w-4" aria-hidden="true"/>Replay</button>}
         <span className="inline-flex min-h-11 items-center rounded-full border border-detective-blue-200 bg-white px-3 text-xs font-semibold text-detective-blue-800">Gentle speed</span>
+        {fallback?.voice === "coral" && <span className="text-xs font-semibold text-detective-blue-700">Coral · AI-generated voice</span>}
       </div>
       {busy && <div className="flex w-full max-w-xs items-center gap-2 text-xs font-semibold text-detective-blue-700"><progress className="h-2 flex-1 overflow-hidden rounded-full accent-detective-blue-600" max={total} value={Math.max(0, progress - 1)} aria-label="Narration progress"/><span>Part {progress} of {total}</span></div>}
-      <p className="text-xs text-detective-blue-700" role="status">{state === "error" ? "The voice could not play. Tap Read to me to try again, or read the text on screen." : state === "finished" ? "Reading complete!" : state === "paused" ? "Paused. Resume continues from the current sentence." : state === "speaking" ? ("Questy is reading aloud…") : ""}</p>
+      <p className="text-xs text-detective-blue-700" role="status">{state === "error" ? "The voice could not play. Tap Read to me to try again, or read the text on screen." : state === "finished" ? "Reading complete!" : state === "paused" ? "Paused. Resume continues from the current part." : state === "speaking" ? ("Questy is reading aloud…") : ""}</p>
     </div>
   );
 }
