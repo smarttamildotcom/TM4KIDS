@@ -1,10 +1,11 @@
 "use client";
 
+import { soundEffectsEnabled, setSoundEffectsEnabled } from "@/lib/audio";
 import { MotionConfig } from "framer-motion";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type Locale = "en" | "ta" | "hi" | "ms";
-type Settings = { locale: Locale; setLocale: (value: Locale) => void; motionEnabled: boolean; motionPreference: boolean; systemReduced: boolean; setMotionEnabled: (value: boolean) => void };
+type Settings = { locale: Locale; setLocale: (value: Locale) => void; motionEnabled: boolean; motionPreference: boolean; systemReduced: boolean; setMotionEnabled: (value: boolean) => void; soundEnabled: boolean; setSoundEnabled: (value: boolean) => void };
 const Context = createContext<Settings | null>(null);
 const valid: Locale[] = ["en", "ta", "hi", "ms"];
 
@@ -19,12 +20,15 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
   const [motionPreference, setMotionPreference] = useState(true);
   const [systemReduced, setSystemReduced] = useState(false);
+  const [soundEnabled, setSoundEnabledState] = useState(true);
+  const setSoundEnabled = (value: boolean) => { setSoundEnabledState(value); setSoundEffectsEnabled(value); };
   const motionEnabled = motionPreference && !systemReduced;
   useEffect(() => {
     try {
       const saved = localStorage.getItem("ip2kids-locale");
       if (valid.includes(saved as Locale)) setLocaleState(saved as Locale);
       setMotionPreference(localStorage.getItem("ip2kids-motion") !== "off");
+      setSoundEnabledState(soundEffectsEnabled());
     } catch { /* Storage may be disabled. */ }
   }, []);
   const setLocale = (value: Locale) => { setLocaleState(value); try { localStorage.setItem("ip2kids-locale", value); } catch {} };
@@ -38,7 +42,7 @@ export function ExperienceProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => { document.documentElement.dataset.motion = motionEnabled ? "on" : "off"; }, [motionEnabled]);
   useEffect(() => { document.documentElement.lang = locale; }, [locale]);
-  return <Context.Provider value={{ locale, setLocale, motionEnabled, motionPreference, systemReduced, setMotionEnabled }}><MotionConfig reducedMotion={motionEnabled ? "user" : "always"}>{children}</MotionConfig></Context.Provider>;
+  return <Context.Provider value={{ locale, setLocale, motionEnabled, motionPreference, systemReduced, setMotionEnabled, soundEnabled, setSoundEnabled }}><MotionConfig reducedMotion={motionEnabled ? "user" : "always"}>{children}</MotionConfig></Context.Provider>;
 }
 export function useExperience() {
   const value = useContext(Context);

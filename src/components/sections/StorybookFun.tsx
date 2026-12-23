@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, RotateCcw } from "lucide-react";
+import { playSoundEffect } from "@/lib/audio";
 import { quickGames } from "@/components/sections/StorybookCity";
 const mysteries=[
  {q:"Mia creates a new comic. Which clue is her original creative work?",choices:["Her comic","A cloud","The paper price"],answer:0,why:"A comic is an original creative work."},
@@ -398,8 +399,8 @@ export function StorybookFun(){
  const quiz=game===0?mysteries[daily]:inventions[Math.min(round,inventions.length-1)];const scramble=words[Math.min(round,words.length-1)];
  const complete=game!==0&&solved&&round===count-1;
  function restart(){setRound(0);reset()}
- function choose(i:number){setAnswer(i);if(i===quiz.answer){setSolved(true);setFeedback("Great detective work! "+quiz.why)}else setFeedback("Not quite. Look at the clue and try again.")}
- function checkWord(){const correct=word.trim().toUpperCase()===scramble.word;setSolved(correct);setFeedback(correct?"Excellent! You cracked the secret word.":"Almost! Rearrange the letters and try again.")}
+ function choose(i:number){if(solved)return;playSoundEffect(i===quiz.answer?"correct":"retry");setAnswer(i);if(i===quiz.answer){setSolved(true);setFeedback("Great detective work! "+quiz.why)}else setFeedback("Not quite. Look at the clue and try again.")}
+ function checkWord(){if(solved)return;const correct=word.trim().toUpperCase()===scramble.word;playSoundEffect(correct?"correct":"retry");setSolved(correct);setFeedback(correct?"Excellent! You cracked the secret word.":"Almost! Rearrange the letters and try again.")}
  const instruction=game===2?scramble.clue:quiz.q;
  return <main className="storybook sb-shell sb-space"><div className="sb-section-head"><div><span className="sb-eyebrow">PLAY WITH QUESTY</span><h1 className="sb-page-title">Fun Zone</h1><p>Pick a quick game. No login needed, just curiosity!</p></div><Link href="/adventures" className="sb-link">Back to adventures <ArrowRight size={17}/></Link></div>
  <div className="sb-game-grid sb-quick-games">{quickGames.map((g,i)=><button key={g.title} className={"sb-card sb-game sb-game-picker "+(game===i?"sb-selected":"")} onClick={()=>selectGame(i)} type="button" aria-pressed={game===i}><div className="sb-game-art" style={{backgroundPosition:g.position}}/><div className="sb-district-info"><h3>{g.title}</h3><p>{g.description}</p><span className="sb-card-link">{game===i?"Playing":"Play now"} →</span></div></button>)}</div>

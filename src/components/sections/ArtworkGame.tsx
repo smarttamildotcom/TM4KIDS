@@ -1,5 +1,6 @@
 "use client";
 import {useState,useRef,useEffect} from "react";
+import { playSoundEffect } from "@/lib/audio";
 const assets:Record<number,[string,string]>={
 1:["Adventure 1 - Jig Saw Puzzle_Idea Day-1.png","Adventure 1 - Colouring_Idea Day.png"],
 2:["Adventure 2 - Jig Saw Puzzle_The Missing Creator.png","Adventure 2 - Colouring_The Missing Creator.png"],
@@ -16,7 +17,7 @@ function Board({url,size}:{url:string;size:number}){
  const [tiles,setTiles]=useState(()=>shuffled(size*size));const [selected,setSelected]=useState<number|null>(null);const [ratio,setRatio]=useState(1.5);const [failed,setFailed]=useState(false);const drag=useRef<{i:number;x:number;y:number}|null>(null);const suppress=useRef(false);
  useEffect(()=>{const img=new Image();img.onload=()=>setRatio(img.naturalWidth/img.naturalHeight);img.onerror=()=>setFailed(true);img.src=url;return()=>{img.onload=null;img.onerror=null;};},[url]);
  const solved=tiles.every((v,i)=>v===i);
- function swap(i:number,j:number){setTiles(t=>{const n=[...t];[n[i],n[j]]=[n[j],n[i]];return n;});setSelected(null);}
+ function swap(i:number,j:number){const n=[...tiles];[n[i],n[j]]=[n[j],n[i]];if(!solved&&n.every((v,k)=>v===k))playSoundEffect("caseFile");setTiles(n);setSelected(null);}
  if(failed)return <p role="alert">Picture could not be loaded.</p>;
  return <><p role="status" className="my-3">{solved?"Well done! Puzzle solved.":"Drag a tile onto another tile, or tap two tiles to swap them."}</p><div className="mx-auto grid max-w-2xl gap-1" style={{gridTemplateColumns:"repeat("+size+",minmax(0,1fr))"}}>{tiles.map((v,i)=><button key={i} data-tile={i} aria-label={"Piece "+(v+1)+" at position "+(i+1)} aria-pressed={selected===i} className={"touch-none rounded border-2 "+(selected===i?"border-orange-500":"border-sky-200")} style={{aspectRatio:ratio,backgroundImage:'url("'+url+'")',backgroundSize:(size*100)+"% "+(size*100)+"%",backgroundPosition:(v%size)/(size-1)*100+"% "+Math.floor(v/size)/(size-1)*100+"%"}} onPointerDown={e=>{suppress.current=false;drag.current={i,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);}} onPointerCancel={()=>{drag.current=null;}} onPointerUp={e=>{const d=drag.current;drag.current=null;if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;suppress.current=true;const target=document.elementFromPoint(e.clientX,e.clientY)?.closest("[data-tile]");if(target){const j=Number(target.getAttribute("data-tile"));if(j!==i)swap(i,j);}}} onClick={()=>{if(suppress.current){suppress.current=false;return;}if(selected===null)setSelected(i);else swap(selected,i);}}/>)}</div><details className="mt-3"><summary>Show reference picture</summary><img src={url} alt="Complete puzzle reference" className="mt-2 w-full max-w-xs"/></details></>;
 }
