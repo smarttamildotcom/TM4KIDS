@@ -14,6 +14,7 @@ type ReadToMeButtonProps = {
   onParagraphChange?: (index: number | null) => void;
   fallbackId?: string;
   resetKey?: string | number | null;
+  preferRecording?: boolean;
 };
 type Recording = { src: string; signature: string; marks: { start: number; end: number; paragraph: number }[] };
 const recordingMap = recordings as Record<string, Recording>;
@@ -22,7 +23,7 @@ type Playback = "idle" | "speaking" | "paused" | "finished" | "error";
 const secondary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border-2 border-detective-blue-200 bg-white px-4 py-2 font-display text-sm font-bold text-detective-blue-800 transition-colors hover:bg-detective-blue-50";
 const primary = "inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-detective-blue-700 px-4 py-2 font-display text-sm font-bold text-white hover:bg-detective-blue-600";
 
-export function ReadToMeButton({ text, paragraphs, label = "Read to me", className = "", onParagraphChange, fallbackId, resetKey }: ReadToMeButtonProps) {
+export function ReadToMeButton({ text, paragraphs, label = "Read to me", className = "", onParagraphChange, fallbackId, resetKey, preferRecording = false }: ReadToMeButtonProps) {
   const pathname = usePathname();
   const inAdventure = /^\/worlds\/(?:[1-9]|1[0-5])\/?$/.test(pathname ?? "");
   const content = JSON.stringify(paragraphs ?? [text ?? ""]);
@@ -31,9 +32,9 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
   const fallback = recorded && recorded.signature === chunks.map(chunk => chunk.text).join(" ") ? recorded : undefined;
   const [supported, setSupported] = useState<boolean | null>(null);
   const [state, setState] = useState<Playback>("idle");
-  const [speed, setSpeed] = useState<"gentle" | "slow">("gentle");
   const [engine, setEngine] = useState<"device" | "backup">("device");
   const useBackup = useRef(false);
+  const recordingFailed = useRef(false);
   const media = useRef<HTMLAudioElement | null>(null);
   const mediaTick = useRef<ReturnType<typeof setInterval> | null>(null);
   const [progress, setProgress] = useState(0);
@@ -84,9 +85,6 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
   useEffect(() => {
     setSupported(typeof window !== "undefined" && (!!fallback || ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window)));
     if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
-    try {
-      if (localStorage.getItem("ip2kids-reading-speed") === "slow") setSpeed("slow");
-    } catch { /* Optional preference. */ }
     const leave = () => stop();
     const hidden = () => { if (document.hidden && ownsNarration(stop)) stop(); };
     window.addEventListener("pagehide", leave);
@@ -100,6 +98,7 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
   useEffect(() => {
     stop();
     useBackup.current = false;
+    recordingFailed.current = false;
     return () => {
       invalidate();
       if (ownsNarration(stop)) {
@@ -108,11 +107,6 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
       }
     };
   }, [content, resetKey, fallbackId, stop, invalidate]);
-
-  function chooseSpeed(value: "gentle" | "slow") {
-    setSpeed(value);
-    try { localStorage.setItem("ip2kids-reading-speed", value); } catch { /* Optional preference. */ }
-  }
 
   function playRecorded(start: number) {
     if (!fallback) return;
@@ -128,10 +122,9 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
     const audio = new Audio(fallback.src);
     media.current = audio;
     audio.preload = "auto";
-    // Give the existing local recording a small, playful lift at normal speed.
-    // Slow mode preserves the original pitch, and media-time marks still sync.
-    audio.playbackRate = speed === "slow" ? .84 : 1.09;
-    audio.preservesPitch = speed === "slow";
+    // Gentle speed retains Questy's playful recording pitch.
+    audio.playbackRate = 1.09;
+    audio.preservesPitch = false;
     current.current = start;
     setProgress(start + 1);
     setEngine("backup");
@@ -140,7 +133,11 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
     const valid = () => generation.current === session && media.current === audio && ownsNarration(stop);
     const fail = () => {
       if (!valid()) return;
-      invalidate(); releaseNarration(stop); setState("error"); notify.current?.(null);
+      const resume = current.current;
+      invalidate(); releaseNarration(stop);
+      recordingFailed.current = true; useBackup.current = false;
+      if ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window) { playFrom(resume, false, true); return; }
+      setState("error"); notify.current?.(null);
     };
     const finish = () => {
       if (!valid()) return;
@@ -149,7 +146,7 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
     const tick = () => {
       if (!valid() || audio.seeking || audio.currentTime < first.start - .1) return;
       if (audio.currentTime >= last.end + .05) { finish(); return; }
-      let index = current.current;
+      let index = start;
       while (index + 1 < marks.length && audio.currentTime >= marks[index + 1].start) index++;
       if (index !== current.current) {
         current.current = index; setProgress(index + 1); notify.current?.(marks[index].paragraph);
@@ -167,11 +164,11 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
     } catch { fail(); }
   }
 
-  function playFrom(start: number, forceBackup = false) {
+  function playFrom(start: number, forceBackup = false, forceDevice = false) {
     if (!supported || !chunks.length) return;
     const hasNative = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
     const voices = hasNative ? window.speechSynthesis.getVoices() : [];
-    if (fallback && (forceBackup || useBackup.current || !hasNative || !chooseNarrationVoice(voices))) {
+    if (fallback && !forceDevice && !recordingFailed.current && (preferRecording || forceBackup || useBackup.current || !hasNative || !chooseNarrationVoice(voices))) {
       useBackup.current = true;
       playRecorded(start);
       return;
@@ -192,7 +189,7 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
       invalidate();
       releaseNarration(stop);
       synth.cancel();
-      if (fallback) { useBackup.current = true; playRecorded(current.current); return; }
+      if (fallback && !recordingFailed.current && !forceDevice) { useBackup.current = true; playRecorded(current.current); return; }
       setState("error");
       notify.current?.(null);
     }
@@ -214,7 +211,7 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
       utterance.current = speech;
       speech.lang = voice?.lang || "en-GB";
       if (voice) speech.voice = voice;
-      speech.rate = (speed === "slow" ? .72 : .85) * chunk.rateScale;
+      speech.rate = .85 * chunk.rateScale;
       speech.pitch = chunk.pitch;
       speech.volume = 1;
       const valid = () => generation.current === session && utterance.current === speech;
@@ -262,16 +259,13 @@ export function ReadToMeButton({ text, paragraphs, label = "Read to me", classNa
       <div className="flex flex-wrap items-center gap-2">
         {state === "speaking" ? <button type="button" onClick={pause} className={primary}><Pause className="h-4 w-4" aria-hidden="true"/>Pause</button>
           : state === "paused" ? <button type="button" onClick={() => playFrom(current.current)} className={primary}><Play className="h-4 w-4" aria-hidden="true"/>Resume</button>
-          : <button type="button" disabled={supported !== true} onClick={() => playFrom(0)} className={secondary} aria-label={state === "finished" ? "Read again" : label}>{state === "finished" ? <RotateCcw className="h-4 w-4" aria-hidden="true"/> : <Volume2 className="h-4 w-4" aria-hidden="true"/>}{state === "finished" ? "Read again" : label}</button>}
+          : <button type="button" disabled={supported !== true} onClick={() => { recordingFailed.current = false; playFrom(0); }} className={secondary} aria-label={state === "finished" ? "Read again" : label}>{state === "finished" ? <RotateCcw className="h-4 w-4" aria-hidden="true"/> : <Volume2 className="h-4 w-4" aria-hidden="true"/>}{state === "finished" ? "Read again" : label}</button>}
         {busy && <button type="button" onClick={stop} className={secondary}><Square className="h-4 w-4" aria-hidden="true"/>Stop</button>}
         {busy && <button type="button" onClick={() => playFrom(0)} className={secondary} aria-label="Replay from the beginning"><RotateCcw className="h-4 w-4" aria-hidden="true"/>Replay</button>}
-        <label className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-detective-blue-200 bg-white px-3 text-xs font-semibold text-detective-blue-800">
-          Speed
-          <select aria-label={`${label} reading speed`} value={speed} disabled={busy} onChange={event => chooseSpeed(event.target.value as "gentle" | "slow")} className="rounded bg-transparent py-2 font-semibold disabled:opacity-60"><option value="gentle">Gentle</option><option value="slow">Slow</option></select>
-        </label>
+        <span className="inline-flex min-h-11 items-center rounded-full border border-detective-blue-200 bg-white px-3 text-xs font-semibold text-detective-blue-800">Gentle speed</span>
       </div>
       {busy && <div className="flex w-full max-w-xs items-center gap-2 text-xs font-semibold text-detective-blue-700"><progress className="h-2 flex-1 overflow-hidden rounded-full accent-detective-blue-600" max={total} value={Math.max(0, progress - 1)} aria-label="Narration progress"/><span>Part {progress} of {total}</span></div>}
-      <p className="text-xs text-detective-blue-700" role="status">{state === "error" ? "The voice could not play. Tap Read to me to try again, or read the text on screen." : state === "finished" ? "Reading complete!" : state === "paused" ? "Paused. Resume continues from the current sentence." : state === "speaking" ? (engine === "backup" ? "Reading aloud with backup voice…" : "Questy is reading aloud…") : ""}</p>
+      <p className="text-xs text-detective-blue-700" role="status">{state === "error" ? "The voice could not play. Tap Read to me to try again, or read the text on screen." : state === "finished" ? "Reading complete!" : state === "paused" ? "Paused. Resume continues from the current sentence." : state === "speaking" ? ("Questy is reading aloud…") : ""}</p>
     </div>
   );
 }

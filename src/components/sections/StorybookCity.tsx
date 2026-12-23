@@ -19,8 +19,8 @@ export const districts = [
 ];
 export const quickGames = [
   { title:"Daily Mystery", description:"A fresh detective clue each day.", position:"0% 0%" },
-  { title:"Guess the Invention", description:"Solve clues about everyday inventions.", position:"0% 100%" },
-  { title:"Word Scramble", description:"Unscramble a secret idea word.", position:"100% 100%" },
+  { title:"Guess the Invention", description:"25 puzzles about everyday inventions.", position:"0% 100%" },
+  { title:"Word Scramble", description:"25 secret idea words to unscramble.", position:"100% 100%" },
 ];
 const points = [[13,36],[21,39],[29,37],[39,33],[47,35],[55,35],[63,34],[72,35],[81,36],[90,37],[95,53],[89,68],[78,73],[58,84],[44,85]];
 
