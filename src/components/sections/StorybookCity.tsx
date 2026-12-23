@@ -41,9 +41,9 @@ export function StorybookHome() {
   return <div className="storybook">
     <section className="sb-shell sb-hero">
       <div className="sb-hero-copy idea-enter"><span className="sb-eyebrow"><Sparkles size={17}/> LITTLE IP DETECTIVES</span>
-        <h1>{locale==="en"?"Every idea has a story.":t.heading} <em>{locale==="en"?"Discover yours with Questy.":t.headingAccent}</em></h1>
-        <p>{t.intro}</p>
-        <div className="sb-actions"><Link href="/worlds/1" className="sb-btn sb-orange"><Play size={18}/> Start Adventure</Link><Link href="/adventures" className="sb-btn sb-outline"><Map size={18}/> Explore Idea City</Link></div>
+        <h1>{locale==="en"?"Big Ideas.":t.heading} <em>{locale==="en"?"Little Detectives.":t.headingAccent}</em></h1>
+        <p>{locale==="en"?"Join Questy on 15 exciting adventures, solve mysteries and discover the magic behind everyday ideas.":t.intro}</p>
+        <div className="sb-actions"><Link href="/worlds/1" className="sb-btn sb-orange"><Play size={18}/> {locale==="en"?"Let’s Begin!":"Start Adventure"}</Link><Link href="/adventures" className="sb-btn sb-outline"><Map size={18}/> Explore Idea City</Link></div>
         <div className="sb-free"><Check size={17}/> All 15 adventures are free to explore!</div>
       </div>
       <div className="sb-hero-image"><Image src="/storybook/hero.webp" alt="Questy welcomes you to Idea City, with gardens, shops and an inventor laboratory" fill priority sizes="(min-width: 900px) 58vw, 100vw" className="object-cover cine-home-camera"/><div aria-hidden="true" className="cine-home-sunlight"/><div className="cine-hero-stars" aria-hidden="true"><Sparkles className="cine-hero-star cine-hero-star-one"/><Sparkles className="cine-hero-star cine-hero-star-two"/><Sparkles className="cine-hero-star cine-hero-star-three"/></div><div className="sb-hero-caption">Let's find your first clue! ✨</div></div>
